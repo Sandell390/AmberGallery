@@ -1,0 +1,61 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Home page";
+}
+
+<div>
+
+    @{
+        DateTime dateTime = DateTime.Now.AddDays(2);
+        bool divOpen = false;
+    }
+    @foreach (Image image in Model.Images)
+    {
+        if (dateTime.Date != image.CreatedAt.Date)
+        {
+            if (divOpen)
+            {
+                @:</div>
+                @:</div>
+            }
+
+            @:<div class="container">
+            divOpen = true;
+            dateTime = image.CreatedAt;
+            <h2>@image.CreatedAt.ToString("MMMM dd, yyyy")</h2>
+            @:<div class="containerimg">
+        }
+
+
+        if (image.IsVideo)
+            {
+            <div class="videocontainer">
+            <img src="@Url.Content($"~/Images/thumbs/{image.Id}.webp")"
+            alt="@image.Title" />
+            <i class="fa-solid fa-play videotext"></i>
+            </div>
+
+        }
+        else
+        {
+            <img src="@Url.Content($"~/Images/thumbs/{image.Id}.webp")"
+        alt="@image.Title" class="image" data-thumb="@Url.Content($"~/Images/thumbs/{image.Id}.webp")" data-highres="@Url.Content($"~/Images/highres/{image.Id}{image.Extension}")"/>
+        }
+
+
+          if (Model.Images.Last() == image)
+                {
+            @:</div>
+            @:</div>
+            divOpen = false;
+        }
+    }
+    @{
+     if (divOpen)
+        {
+            @:</div>
+             @:</div>
+            }
+    }
+</div>
