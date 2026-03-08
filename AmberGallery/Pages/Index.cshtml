@@ -30,8 +30,8 @@
 
         if (image.IsVideo)
             {
-            <div class="videocontainer">
-            <img src="@Url.Content($"~/Images/thumbs/{image.Id}.webp")"
+            <div class="videocontainer" data-prev="@Url.Content(Model.GetPreviousHighResImageUrl(image))" data-next="@Url.Content(Model.GetNextHighResImageUrl(image))" data-highres="@Url.Content($"{Model.ImageUrlBase}/highres/{image.Id}{image.Extension}")">
+                <img src="@Url.Content($"{Model.ImageUrlBase}/thumbs/{image.Id}.webp")" 
             alt="@image.Title" />
             <i class="fa-solid fa-play videotext"></i>
             </div>
@@ -39,8 +39,8 @@
         }
         else
         {
-            <img src="@Url.Content($"~/Images/thumbs/{image.Id}.webp")"
-        alt="@image.Title" class="image" data-thumb="@Url.Content($"~/Images/thumbs/{image.Id}.webp")" data-highres="@Url.Content($"~/Images/highres/{image.Id}{image.Extension}")"/>
+            <img src="@Url.Content($"{Model.ImageUrlBase}/thumbs/{image.Id}.webp")"
+        alt="@image.Title" class="image" data-prev="@Url.Content(Model.GetPreviousHighResImageUrl(image))" data-next="@Url.Content(Model.GetNextHighResImageUrl(image))" data-thumb="@Url.Content($"{Model.ImageUrlBase}/thumbs/{image.Id}.webp")" data-highres="@Url.Content($"{Model.ImageUrlBase}/highres/{image.Id}{image.Extension}")"/>
         }
 
 

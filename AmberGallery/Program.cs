@@ -1,3 +1,5 @@
+using Microsoft.Extensions.FileProviders;
+
 namespace AmberGallery
 {
     public class Program
@@ -23,6 +25,18 @@ namespace AmberGallery
 
             app.UseAuthorization();
             app.UseStaticFiles();
+
+            // Serve images from IMAGE_DIR, mounting it at the URL path derived from the directory name
+            var imageManager = app.Services.GetRequiredService<ImageManager>();
+            string imageRequestPath = "/" + imageManager.ImageUrlBase.TrimStart('~', '/');
+            app.UseStaticFiles(new StaticFileOptions
+            {
+                FileProvider = new PhysicalFileProvider(Path.GetFullPath(imageManager.ImageDir)),
+                RequestPath = imageRequestPath
+            });
+
+            app.UseStaticFiles(); // For wwwroot
+
             app.MapStaticAssets();
             app.MapRazorPages()
                .WithStaticAssets();

@@ -6,6 +6,7 @@ using System.Net.Http;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Threading.Tasks;
+using static System.Net.Mime.MediaTypeNames;
 
 namespace AmberGallery
 {
@@ -14,6 +15,10 @@ namespace AmberGallery
         private readonly string? apiKey;
         private readonly string? apiBaseUrl;
         private readonly string? albumId;
+        private readonly string imageDir;
+
+        public string ImageDir => imageDir;
+        public string ImageUrlBase { get; }
 
         private const int fetchDelayMilliseconds = 1 * 60 * 60 * 1000;
 
@@ -24,6 +29,8 @@ namespace AmberGallery
             apiKey = Environment.GetEnvironmentVariable("IMMICH_API_KEY");
             apiBaseUrl = Environment.GetEnvironmentVariable("IMMICH_API_BASE_URL");
             albumId = Environment.GetEnvironmentVariable("IMMICH_ALBUM_ID");
+            imageDir = Environment.GetEnvironmentVariable("IMAGE_DIR") ?? Path.Combine("wwwroot", "Images");
+            ImageUrlBase = "~/" + Path.GetFileName(imageDir.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
 
             if (string.IsNullOrEmpty(apiKey) || string.IsNullOrEmpty(apiBaseUrl))
             {
@@ -31,9 +38,9 @@ namespace AmberGallery
             }
 
             // Ensure directories exist
-            Directory.CreateDirectory(Path.Combine("wwwroot", "Images"));
-            Directory.CreateDirectory(Path.Combine("wwwroot", "Images", "highres"));
-            Directory.CreateDirectory(Path.Combine("wwwroot","Images", "thumbs"));
+            Directory.CreateDirectory(imageDir);
+            Directory.CreateDirectory(Path.Combine(imageDir, "highres"));
+            Directory.CreateDirectory(Path.Combine(imageDir, "thumbs"));
 
             StartFetchTask();
         }
@@ -41,7 +48,7 @@ namespace AmberGallery
         private void StartFetchTask()
         {
             // Load existing metadata if available
-            string metadataPath = Path.Combine("wwwroot", "Images", "metadata.json");
+            string metadataPath = Path.Combine("metadata.json");
             if (File.Exists(metadataPath))
             {
                 string metadataJson = File.ReadAllText(metadataPath);
@@ -144,7 +151,7 @@ namespace AmberGallery
                         string mediaTypeHigh = imgResponse.Content.Headers.ContentType?.MediaType;
                         string highresExt = GetExtensionFromContentType(mediaTypeHigh, fallbackExt);
 
-                        string localPath = Path.Combine("wwwroot", "Images", "highres", id + highresExt);
+                        string localPath = Path.Combine(imageDir, "highres", id + highresExt);
                         await File.WriteAllBytesAsync(localPath, imgData);
 
                         if (highresExt == ".heic" || highresExt == ".heif" || highresExt == ".avif")
@@ -153,7 +160,7 @@ namespace AmberGallery
                             {
                                 image.Format = MagickFormat.Jpeg;
                                 // Save frame as jpg
-                                image.Write(Path.Combine("wwwroot", "Images", "highres", id + ".jpg"));
+                                image.Write(Path.Combine(imageDir, "highres", id + ".jpg"));
                             }
                             highresExt = ".jpg";
                             File.Delete(localPath);
@@ -178,7 +185,7 @@ namespace AmberGallery
                         }
 
                         string thumbExt = GetExtensionFromContentType(mediaTypeThumb, thumbFallback);
-                        string thumbPath = Path.Combine("wwwroot", "Images", "thumbs", id + thumbExt);
+                        string thumbPath = Path.Combine(imageDir, "thumbs", id + thumbExt);
                         await File.WriteAllBytesAsync(thumbPath, thumbData);
                         Console.WriteLine($"Downloaded and saved thumbnail: {title} -> {thumbPath}");
 
@@ -189,7 +196,7 @@ namespace AmberGallery
                 Console.WriteLine("Finished Fetching Images.");
 
                 // Save metadata to JSON file
-                string metadataPath = Path.Combine("wwwroot", "Images", "metadata.json");
+                string metadataPath = Path.Combine("metadata.json");
                 string metadataJson = JsonSerializer.Serialize(images, new JsonSerializerOptions { WriteIndented = true });
                 await File.WriteAllTextAsync(metadataPath, metadataJson);
                 Console.WriteLine("Saved metadata to JSON file.");
@@ -203,6 +210,12 @@ namespace AmberGallery
         public List<Image> GetImages()
         {
             return images;
+        }
+
+        public string GetLastestImage() { 
+            if (images.Count == 0) return "";
+            images.Sort((a, b) => b.CreatedAt.CompareTo(a.CreatedAt));
+            return $"{ImageUrlBase.Remove(0, 1)}/thumbs/{images[0].Id}.webp";
         }
     }
 }

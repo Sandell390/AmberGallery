@@ -15,11 +15,12 @@ body {
 	box-shadow: 0 4px 20px 0 rgba(0, 0, 0, 0.5);
 }
 
-.container h2 {
-	color: #FFFFFF;
-	padding-top: 25px;
-	padding-left: 40px;
-}
+	.container h2 {
+		color: #FFFFFF;
+		padding-top: 25px;
+		padding-left: 40px;
+		margin-right: 30px;
+	}
 
 .containerimg {
 	display: inline-flex;
@@ -29,22 +30,23 @@ body {
 	flex-basis: auto;
 }
 
-.containerimg img {
-	border-radius: 8px;
-	object-fit: cover;
-	width: 300px;
-	height: 200px;
-	margin-left: 10px;
-	margin-top: 10px;
-	margin-bottom: 30px;
-	margin-right: 10px;
-	box-shadow: 0 4px 20px 0 rgba(0, 0, 0, 0.5);
-}
+	.containerimg img {
+		border-radius: 8px;
+		object-fit: cover;
+		width: 15rem;
+		height: 15rem;
+		margin-left: 10px;
+		margin-top: 10px;
+		margin-bottom: 30px;
+		margin-right: 10px;
+		box-shadow: 0 4px 20px 0 rgba(0, 0, 0, 0.5);
+	}
 
 .videocontainer {
 	position: relative;
 }
 
+@media (hover: hover) {
 	.videocontainer:hover {
 		transform: scale(1.4);
 		transition: transform 0.3s;
@@ -55,25 +57,26 @@ body {
 		transition: transform 0.3s;
 	}
 
+	.image:hover {
+		transform: scale(1.4);
+		transition: transform 0.3s;
+		cursor: pointer;
+	}
+
+	.image:not(:hover) {
+		transition: transform 0.3s;
+	}
+}
+
 .videotext {
 	position: absolute;
-	top: 100px;
-	left: 150px;
+	top: 45%;
+	left: 50%;
+	transform: translate(-50%, -50%);
 	color: white;
 }
 
-
-.image:hover {
-	transform: scale(1.4);
-	transition: transform 0.3s;
-	cursor: pointer;
-}
-
-.image:not(:hover) {
-	transition: transform 0.3s;
-}
-
-.highresimage {
+.highrescontainer{
 	position: fixed;
 	top: 0;
 	left: 0;
@@ -86,7 +89,7 @@ body {
 	z-index: 1000;
 }
 
-	.highresimage img {
+	.highrescontainer img {
 		position: absolute;
 		top: 50%;
 		left: 50%;
@@ -99,11 +102,33 @@ body {
 		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
 	}
 
+	.highrescontainer video {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		transform: translate(-50%, -50%);
+		max-width: 90vw;
+		max-height: 90vh;
+		width: auto;
+		height: auto;
+		border-radius: 8px;
+		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+	}
 
-.close-button {
+.next-button {
 	position: absolute;
-	top: 20px;
+	top: 50%;
 	right: 30px;
+	font-size: 40px;
+	color: white;
+	cursor: pointer;
+	z-index: 1001;
+}
+
+.prev-button {
+	position: absolute;
+	top: 50%;
+	left: 30px;
 	font-size: 40px;
 	color: white;
 	cursor: pointer;
